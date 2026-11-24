@@ -48,6 +48,15 @@ RUN if [ -z "$VERSION" ]; then \
         echo "$VERSION" > version.txt; \
     fi
 
+# Loader versions before 0.0.9 read trajectories with GROMACS ("gmx dump"), which this image no longer has:
+# stop here instead of building an image that fails on its first load. "master" has the decoder of 0.0.9
+RUN LOADER_VERSION=$(cat version.txt) && \
+    if echo "$LOADER_VERSION" | grep -Eq '^[0-9]+(\.[0-9]+)*$' && \
+        [ "$(printf '%s\n' 0.0.9 "$LOADER_VERSION" | sort -V | head -n 1)" != "0.0.9" ]; then \
+        echo "Loader v$LOADER_VERSION needs GROMACS, which this image no longer installs: build VERSION 0.0.9 or later" >&2 && \
+        exit 1; \
+    fi
+
 # Define environment variables
 ARG DB_SERVER
 ARG DB_PORT
@@ -64,12 +73,6 @@ RUN echo "DB_SERVER=${DB_SERVER}" > /app/MDDB-loader/.env && \
     echo "DB_AUTH_USER=${DB_AUTH_USER}" >> /app/MDDB-loader/.env && \
     echo "DB_AUTH_PASSWORD=${DB_AUTH_PASSWORD}" >> /app/MDDB-loader/.env
 
-# Copy the environment.yml file into the Docker image
-COPY environment.yml /app
-
-# Create new environment
-RUN conda env create -f /app/environment.yml && conda clean -afy
-
 # Change working directory to /app/MDDB-loader
 WORKDIR /app/MDDB-loader
 
@@ -81,7 +84,6 @@ WORKDIR /app
 
 # Create the entrypoint script
 RUN echo '#!/bin/bash' > entrypoint.sh && \
-    echo 'source activate mwf_env' >> entrypoint.sh && \
     echo 'node /app/MDDB-loader/index.js "$@"' >> entrypoint.sh && \
     chmod +x entrypoint.sh
 
