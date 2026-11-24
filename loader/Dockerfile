@@ -1,20 +1,16 @@
-# Base docker with miniconda
-FROM docker.io/continuumio/miniconda3:latest
+# Base docker with Node.js 26 on Debian 13 (trixie)
+FROM docker.io/library/node:26-trixie-slim
 
 # Define working dir
 WORKDIR /app
 
 # Upgrade the base image system packages to get security fixes (e.g. brotli, openssl)
-# and install Node.js
+# and install git (to clone the loader, install its GitHub dependencies and record its version on loads)
+# and curl (to find the latest release)
 RUN apt-get update && \
     apt-get upgrade -y && \
-    apt-get install -y curl && \
-    curl -sL https://deb.nodesource.com/setup_26.x | bash - && \
-    apt-get install -y nodejs
-
-# Upgrade the brotli libraries of the base conda environment to get security fixes (CVE-2026-111497):
-# the miniconda image can ship them older than the 'defaults' channel
-RUN conda update -n base -y libbrotlicommon libbrotlidec libbrotlienc && conda clean -afy
+    apt-get install -y --no-install-recommends ca-certificates curl git && \
+    rm -rf /var/lib/apt/lists/*
 
 # Version argument
 ARG VERSION
