@@ -83,7 +83,8 @@ def main():
                 build_command.extend(['-f', f'development/{service}.yml'])
 
         build_command.extend(node_file)
-        build_command.append('build')
+        # --pull: always take the newest base image (nginx:alpine, httpd, node...); --no-cache alone reuses the one cached on the node
+        build_command.extend(['build', '--pull'])
 
         if args.services:
             for service in args.services:
