@@ -3,6 +3,7 @@ FROM node:26.12.1-alpine AS build
 
 # Install Python, build dependencies and Canvas dependencies
 RUN apk add --no-cache \
+    git \
     python3 \
     make \
     g++ \
@@ -17,8 +18,8 @@ RUN apk add --no-cache \
 # Set working directory
 WORKDIR /app
 
-# Copy the MDposit-client source code
-COPY MDposit-client ./MDposit-client
+# Clone the MDposit-client repository (latest master, like the other Dockerfile.dev files)
+RUN git clone --depth 1 https://github.com/mmb-irb/MDposit-client.git
 
 # Define working directory
 WORKDIR /app/MDposit-client

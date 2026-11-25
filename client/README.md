@@ -51,4 +51,4 @@ The configuration is part of the build, so **rebuild the client after changing i
 python3 scripts/rebuild.py -s client -t my_stack
 ```
 
-In development mode ([Dockerfile.dev](Dockerfile.dev)) the client is built from `client/MDposit-client`, and `client/host-config.js` and `client/images/` are used the same way.
+In development mode ([Dockerfile.dev](Dockerfile.dev)) the client is built from the latest `master` of the MDposit-client repository (cloned during the build; use `rebuild.py`, which builds with `--no-cache`), and `client/host-config.js` and `client/images/` are used the same way.
