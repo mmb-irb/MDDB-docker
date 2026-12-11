@@ -41,7 +41,7 @@ https://github.com/mmb-irb/MDposit-client/
 
 ### Data loader
 
-The **data loader** is a **Node.js** tool to load, list and remove data from the MongoDB database (its image also has GROMACS, from a conda environment).
+The **data loader** is a **Node.js** tool to load, list and remove data from the MongoDB database.
 
 For this project, the following repo has been used:
 
